@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Agent Assistant</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🤖</div>
+            <h1>Browser Agent</h1>
+            <button id="configBtn" class="config-btn" title="Configure AI">⚙️</button>
+        </div>
+        
+        <div class="status" id="status">
+            <span class="status-indicator" id="statusIndicator">●</span>
+            <span id="statusText">Ready</span>
+        </div>
+        
+        <div class="input-section">
+            <textarea 
+                id="commandInput" 
+                placeholder="Tell me what to do... (e.g., 'search for latest news', 'go to github.com', 'find python tutorials')"
+                rows="3"
+            ></textarea>
+            
+            <div class="button-group">
+                <button id="executeBtn" class="btn-primary">
+                    <span id="executeText">Execute</span>
+                    <div id="loadingSpinner" class="spinner hidden"></div>
+                </button>
+                <button id="clearBtn" class="btn-secondary">Clear</button>
+            </div>
+            
+            <div id="suggestionsList" class="suggestions-dropdown" style="display: none;">
+                <!-- Dynamic suggestions will be inserted here -->
+            </div>
+        </div>
+        
+        <div class="examples">
+            <h3>Example commands:</h3>
+            <div class="example-chips">
+                <span class="chip" data-command="search for latest news">Latest news</span>
+                <span class="chip" data-command="go to github.com">Go to GitHub</span>
+                <span class="chip" data-command="find python tutorials">Python tutorials</span>
+                <span class="chip" data-command="search for weather today">Weather</span>
+            </div>
+        </div>
+        
+        <div class="history-section">
+            <h3>Recent Actions:</h3>
+            <div id="historyList" class="history-list">
+                <div class="no-history">No recent actions</div>
+            </div>
+            <button id="clearHistoryBtn" class="btn-link">Clear History</button>
+        </div>
+        
+        <div class="footer">
+            <div class="shortcuts">
+                <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> to open
+            </div>
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>

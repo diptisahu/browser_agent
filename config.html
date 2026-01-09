@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Configuration - Browser Agent Assistant</title>
+    <style>
+        body {
+            width: 450px;
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+
+        input[type="text"], input[type="password"], input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .btn-test {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-test:hover {
+            background: #218838;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #b6dfeb;
+        }
+
+        .config-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-indicator.configured {
+            background: #28a745;
+        }
+
+        .status-indicator.not-configured {
+            background: #dc3545;
+        }
+
+        .example-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .example-section h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .example-section code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #666;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Configuration</h1>
+        
+        <div class="config-status">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <span id="statusText">Checking configuration...</span>
+        </div>
+
+        <div id="statusMessage" class="status hidden"></div>
+        
+        <form id="configForm">
+            <div class="form-group">
+                <label for="apiKey">Azure OpenAI API Key</label>
+                <input type="password" id="apiKey" placeholder="Enter your Azure OpenAI API key">
+                <div class="help-text">
+                    Found in Azure Portal → Your OpenAI Resource → Keys and Endpoint
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="endpoint">Azure OpenAI Endpoint</label>
+                <input type="url" id="endpoint" placeholder="https://your-resource-name.openai.azure.com">
+                <div class="help-text">
+                    Your Azure OpenAI service endpoint URL
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="deploymentName">Deployment Name</label>
+                <input type="text" id="deploymentName" placeholder="gpt-4o" value="gpt-4o">
+                <div class="help-text">
+                    Name of your GPT-4o model deployment in Azure
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="apiVersion">API Version</label>
+                <input type="text" id="apiVersion" placeholder="2024-02-15-preview" value="2024-02-15-preview">
+                <div class="help-text">
+                    Azure OpenAI API version (usually latest stable)
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="testBtn" class="btn-test">Test Connection</button>
+                <button type="submit" class="btn-primary">Save Configuration</button>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="backBtn" class="btn-secondary">Back to Main</button>
+            </div>
+        </form>
+
+        <div class="loading" id="loading">
+            <p>Testing connection...</p>
+        </div>
+
+        <div class="example-section">
+            <h3>📝 Example Configuration:</h3>
+            <p><strong>Endpoint:</strong> <code>https://myopenai.openai.azure.com</code></p>
+            <p><strong>Deployment:</strong> <code>gpt-4o</code> or <code>gpt-4o-mini</code></p>
+            <p><strong>API Version:</strong> <code>2024-02-15-preview</code></p>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+</body>
+</html>

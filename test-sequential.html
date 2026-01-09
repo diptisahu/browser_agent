@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sequential LLM Agent Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .example-commands {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .example-commands h4 {
+            margin-top: 0;
+        }
+        .example-commands ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Sequential LLM Agent Test</h1>
+        <p>Test the enhanced LLM agent that can predict sequences of tools for multi-step tasks.</p>
+
+        <div class="example-commands">
+            <h4>Example Commands to Test:</h4>
+            <ul>
+                <li><strong>Single Step:</strong> "search for python tutorials", "go to github.com"</li>
+                <li><strong>Multi Step:</strong> "go to linkedin.com and search for MLE roles"</li>
+                <li><strong>Complex:</strong> "go to doordash.com and add biryani to my cart"</li>
+                <li><strong>E-commerce:</strong> "visit amazon.com and search for laptops"</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Command Inference</h3>
+            <input type="text" id="testCommand" class="test-input" placeholder="Enter your command here..." value="go to linkedin.com and search for MLE roles">
+            <br>
+            <button class="test-button" onclick="testInference()">Test Inference</button>
+            <button class="test-button" onclick="clearResult()">Clear</button>
+            <div id="inferenceResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Multiple Commands</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="test-button" onclick="testCommand('search for machine learning jobs')">Single: Search</button>
+                <button class="test-button" onclick="testCommand('go to github.com')">Single: Navigate</button>
+                <button class="test-button" onclick="testCommand('go to linkedin.com and search for data scientist jobs')">Multi: LinkedIn</button>
+                <button class="test-button" onclick="testCommand('visit amazon.com and search for macbook pro')">Multi: Amazon</button>
+                <button class="test-button" onclick="testCommand('go to doordash.com and order pizza')">Multi: DoorDash</button>
+                <button class="test-button" onclick="testCommand('navigate to youtube.com and search for coding tutorials')">Multi: YouTube</button>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Configuration</h3>
+            <p>Make sure your Azure OpenAI configuration is set up in the extension popup.</p>
+            <button class="test-button" onclick="testConnection()">Test Connection</button>
+            <div id="connectionResult" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="sequential-llm-agent.js"></script>
+    <script>
+        let agent;
+
+        // Initialize the agent
+        async function initAgent() {
+            try {
+                // Try to load config from localStorage for testing
+                const savedConfig = localStorage.getItem('testAzureConfig');
+                const config = savedConfig ? JSON.parse(savedConfig) : {};
+                
+                agent = new SequentialAILLMAgent(config);
+                console.log('Sequential LLM Agent initialized');
+            } catch (error) {
+                console.error('Failed to initialize agent:', error);
+                agent = new SequentialAILLMAgent(); // Initialize with defaults
+            }
+        }
+
+        // Test inference for a command
+        async function testInference() {
+            const command = document.getElementById('testCommand').value;
+            if (!command.trim()) {
+                showResult('Please enter a command', 'error');
+                return;
+            }
+
+            try {
+                showResult('Testing inference...', 'success');
+                const result = await agent.inferAction(command);
+                
+                // Format result for display
+                const formatted = formatInferenceResult(result);
+                showResult(formatted, 'success');
+            } catch (error) {
+                showResult('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Test a specific command
+        async function testCommand(command) {
+            document.getElementById('testCommand').value = command;
+            await testInference();
+        }
+
+        // Test connection
+        async function testConnection() {
+            try {
+                const result = await agent.testConnection();
+                const resultDiv = document.getElementById('connectionResult');
+                resultDiv.style.display = 'block';
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = 'Connection successful!';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'Connection failed: ' + result.error;
+                }
+            } catch (error) {
+                const resultDiv = document.getElementById('connectionResult');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error testing connection: ' + error.message;
+            }
+        }
+
+        // Format inference result for display
+        function formatInferenceResult(result) {
+            if (result.type === 'single') {
+                return `Type: Single Action
+Tool: ${result.action.tool}
+Parameters: ${JSON.stringify(result.action.parameters, null, 2)}
+Confidence: ${(result.action.confidence * 100).toFixed(1)}%
+Reasoning: ${result.action.reasoning}`;
+            } else {
+                let formatted = `Type: Sequential Actions (${result.actions.length} steps)
+Total Confidence: ${(result.totalConfidence * 100).toFixed(1)}%
+Sequence Reasoning: ${result.sequenceReasoning}
+
+Steps:`;
+                
+                result.actions.forEach((action, index) => {
+                    formatted += `
+${index + 1}. Tool: ${action.tool}
+   Parameters: ${JSON.stringify(action.parameters, null, 2)}
+   Confidence: ${(action.confidence * 100).toFixed(1)}%
+   Reasoning: ${action.reasoning}`;
+                    if (action.waitAfter) {
+                        formatted += `\n   Wait After: ${action.waitAfter}ms`;
+                    }
+                });
+                
+                return formatted;
+            }
+        }
+
+        // Show result in the UI
+        function showResult(text, type) {
+            const resultDiv = document.getElementById('inferenceResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = text;
+        }
+
+        // Clear result
+        function clearResult() {
+            document.getElementById('inferenceResult').style.display = 'none';
+        }
+
+        // Initialize when page loads
+        window.onload = initAgent;
+    </script>
+</body>
+</html>
